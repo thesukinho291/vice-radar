@@ -1,0 +1,9 @@
+{
+ "version":2,
+ "buildCommand":"node build.js",
+ "outputDirectory":"dist/public",
+ "framework":null,
+ "rewrites":[{"source":"/api/:path*","destination":"https://dxnozgqaiyoqagmjrgra.supabase.co/functions/v1/radar/api/:path*"}],
+ "headers":[{"source":"/(.*)","headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},{"key":"Content-Security-Policy","value":"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"}]}]
+}
+
