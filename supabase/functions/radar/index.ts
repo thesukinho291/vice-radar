@@ -19,7 +19,7 @@ async function collect(){
  const now=new Date().toISOString();
  const old=new Map((stored?.payload?.streams||[]).map(s=>[s.id,s]));
  const streams=sources.flatMap(s=>s.streams).map(s=>{const previous=old.get(s.id);const baseline=previous?.baseline??s.viewers;return {...s,baseline,firstObservedAt:previous?.firstObservedAt||now,observedAt:now,history:[...(previous?.history||[]),...(s.viewers===null?[]:[s.viewers])].slice(-24)};});
- const payload={demo:false,streams,clips:[],sources:sources.map(({streams,...source})=>source),collectedAt:now,collectionIntervalMinutes:30};
+ const payload={demo:false,streams,clips:[],sources:sources.map(({streams,...source})=>({...source,detail:source.status==='missing'?'Aguardando credenciais configuradas pelo administrador no backend.':source.detail.replace('Busca manual com cache de 60 s para preservar cota.','Cache compartilhado de 30 minutos para preservar cota.')})),collectedAt:now,collectionIntervalMinutes:30};
  await db('radar_runtime?id=eq.public','PATCH',{payload,updated_at:now});return payload;
 }
 Deno.serve(async req=>{
