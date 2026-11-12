@@ -21,7 +21,7 @@ Abra http://127.0.0.1:4173. Também pode usar `npm start` se npm estiver dispon�
 - Carregamento, erro, fonte indisponível, credenciais ausentes e resultados vazios.
 - Adaptadores reais de Twitch e YouTube no servidor; coleta manual com cache de 60 segundos e histórico em `data/observations.json`.
 
-O modo inicial é DEMONSTRAÇÃO. Todos os criadores, lives, horários, métricas e eventos desse modo são fictícios, inclusive a série temporal. A arte de capa é ilustrativa. Não há vídeo de demonstração. Os produtos nomeados são exemplos editoriais; ofertas, preço, comissão e estoque não foram consultados.
+O modo inicial local é DEMONSTRAÇÃO. Na instalação hospedada, o primeiro acesso usa fontes reais. Todos os criadores, lives, horários, métricas e eventos desse modo são fictícios, inclusive a série temporal. A arte de capa é ilustrativa. Não há vídeo de demonstração. Os produtos nomeados são exemplos editoriais; ofertas, preço, comissão e estoque não foram consultados.
 
 ## Conectar fontes
 
@@ -43,7 +43,7 @@ Para começar pelo YouTube: abra o link oficial no painel, habilite YouTube Data
 
 ## Limites da versão
 
-Não é um SaaS multiusuário hospedado: não há login, sincronização, cobrança ou compartilhamento entre amigos. Salvos e resultados pertencem ao navegador; métricas públicas observadas pertencem ao servidor local. Conectar contas, autenticação e armazenamento compartilhado são etapas posteriores.
+Ainda não é um SaaS multiusuário: não há login, sincronização, cobrança ou compartilhamento entre amigos. Salvos e resultados pertencem ao navegador; métricas públicas observadas pertencem ao servidor local. Conectar contas, autenticação e armazenamento compartilhado são etapas posteriores.
 
 Não há captura, transcrição, edição, download ou republicação automática. Não há detector de cenas reais nem importação de trechos. As recomendações por clipe são fixtures demonstrativas. Em modo real, a lista de oportunidades fica vazia. A reutilização de conteúdo exige autorização do titular.
 
@@ -66,4 +66,19 @@ O build verifica sintaxe e gera `dist/` com os arquivos de execução. Também d
 - https://developers.google.com/youtube/data/reference/rest/v3/search/list — live search, palavras-chave, limites e cota.
 - https://developers.google.com/youtube/data/v3/docs/videos — liveStreamingDetails.
 - https://api.kick.com/swagger/doc.json — contrato validado: OAuth, categories v2, livestreams v2, paginação, usuário e canal.
+
+## Publicação do protótipo pessoal — 12/11/2026
+
+- Site: https://gta6-vice-radar.vercel.app
+- Repositório privado: https://github.com/thesukinho291/vice-radar
+- Backend Supabase: projeto vice-radar (dxnozgqaiyoqagmjrgra), Edge Function radar e tabela radar_runtime.
+- Vercel conectada à branch main do GitHub. Chaves não são enviadas no repositório nem no build da Vercel.
+- A chave YouTube está no servidor local e nos segredos do Supabase, restrita à YouTube Data API v3. Twitch e Kick aguardam credenciais.
+- No backend hospedado, a janela entre coletas é de 30 minutos, com bloqueio compartilhado no banco para reduzir consumo de cota. Não há cron, vídeo, IA paga ou coleta em segundo plano. O primeiro acesso após a janela pode disparar uma coleta.
+- Se uma coleta falhar, o radar mostra erro por fonte, sem substituir dados por exemplos. A cache guarda no máximo 24 valores por live ainda presente no conjunto; não é histórico completo de transmissões encerradas.
+- Operações de configurar/testar segredos estão disponíveis apenas localmente para administradores. A instalação pública não fornece esse endpoint administrativo. Salvos e resultados continuam no navegador, sem sincronização entre amigos.
+- RLS habilitada; anon e authenticated não têm SELECT/UPDATE na tabela do cache. Apenas a função com credencial de servidor lê/escreve. O endpoint público retorna só metadados e estado das fontes.
+- A conta Vercel está no plano Hobby: publicação autorizada somente como protótipo de testes pessoais, sem operação comercial. Monetização requer hospedagem/plano compatível. Não foi contratado upgrade, domínio, cobrança ou serviço pago.
+
+Validação: 18 testes locais, build, endpoint real do Supabase com 50 resultados YouTube no conjunto observado e HTTP 200 no site e no proxy /api/config. A quantidade de resultados pode mudar em futuras coletas.
 
