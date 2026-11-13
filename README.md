@@ -1,5 +1,13 @@
 # Vice Radar — primeira versão local
 
+## Revisão de interface — 13/11/2026
+
+O radar agora usa uma lista comparável de transmissões, com audiência, variação e histórico alinhados. A navegação, o detalhe de live, os briefings por clipe e os estados vazios foram reorganizados. Cobertura e critérios têm expansão progressiva; configuração técnica permanece em Integrações. Nenhuma integração, critério Brasil ou coleta foi ampliada nesta revisão.
+
+Os filtros mostram contagens e diferenciam uma fonte pendente de uma busca sem resultados. Salvar tem feedback e preserva o foco. Registros manuais podem ser excluídos com opção de desfazer; valores ausentes continuam diferentes de zero. Um briefing de demonstração pode preencher título e rede de um formulário, sempre identificado como exemplo e sem salvar automaticamente. A atualização mantém o conjunto anterior visível em caso de falha, com aviso explícito.
+
+Validação: 23 testes do backend/contratos passaram; build e sintaxe validados. Inspeção visual em desktop e celular (390 px), filtros, detalhe real, salvar/remover, modo demonstração, briefing/cópia, registro temporário, exclusão/restauração e navegação por teclado conferidos no navegador. O registro de validação foi removido. Nenhuma dependência, API paga ou serviço foi adicionado.
+
 ## Escopo Brasil — 13/11/2026
 
 O ranking real é filtrado no servidor antes da resposta pública, inclusive quando a resposta usa cache. No YouTube, só entra canal com `snippet.country=BR` retornado por `channels.list`. `regionCode=BR` restringe a disponibilidade da busca, e `relevanceLanguage=pt` favorece português; nenhum desses parâmetros é usado como prova de país. Títulos que indicam GTA V/IV são excluídos.
