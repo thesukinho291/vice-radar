@@ -1,5 +1,15 @@
 # Vice Radar — primeira versão local
 
+## Escopo Brasil — 13/11/2026
+
+O ranking real é filtrado no servidor antes da resposta pública, inclusive quando a resposta usa cache. No YouTube, só entra canal com `snippet.country=BR` retornado por `channels.list`. `regionCode=BR` restringe a disponibilidade da busca, e `relevanceLanguage=pt` favorece português; nenhum desses parâmetros é usado como prova de país. Títulos que indicam GTA V/IV são excluídos.
+
+Twitch não tem país no contrato de descoberta consultado. A descrição pública de `users` é consultada em lotes para os canais descobertos; apenas autodeclaração explícita de residência (“moro no Brasil” ou “vivo no Brasil”) é aceita. Tags, idioma, nomes e nacionalidade não bastam. Kick não fornece país ou bio no contrato público de descoberta validado; lives sem evidência permanecem fora do ranking Brasil. Isso é uma limitação real, não cobertura brasileira completa.
+
+O rótulo **BR · autodeclarado** não significa residência ou nacionalidade verificada independentemente. País desconhecido e país diferente de BR são contabilizados separadamente na cobertura. Nenhuma lista fixa de streamers é usada para descobrir lives. Twitch/Kick ainda precisam de credenciais de aplicativo; seu estado no painel deve ser consultado antes de considerar a fonte ativa.
+
+Referências: https://developers.google.com/youtube/data/reference/rest/v3/channels, https://dev.twitch.tv/docs/api/reference/streams, https://dev.twitch.tv/docs/api/reference/users, https://api.kick.com/swagger/doc.json.
+
 Aplicativo em português brasileiro para descobrir lives públicas e explorar recomendações editoriais por trecho. Node.js 22 ou superior; sem instalação de pacotes.
 
 ## Abrir

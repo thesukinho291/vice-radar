@@ -1,3 +1,4 @@
+import {declaredCountry,profileBrazilDeclaration} from './region.js';
 export async function jsonFetch(url, options={}) {
  const response=await fetch(url,{...options,signal:AbortSignal.timeout(12000)});
  if(!response.ok) throw new Error(`A fonte respondeu HTTP ${response.status}. Confira credenciais e cota.`);
@@ -12,19 +13,27 @@ export async function twitch(env, request=jsonFetch){
  if(!game.data?.length)return {status:'empty',streams:[],detail:'A categoria exata Grand Theft Auto VI não foi encontrada.'};
  let cursor='', streams=[],pages=0;
  do {const data=await request(`https://api.twitch.tv/helix/streams?game_id=${encodeURIComponent(game.data[0].id)}&first=100${cursor?`&after=${encodeURIComponent(cursor)}`:''}`,{headers});pages++;
- streams.push(...data.data.map(s=>({id:`twitch:${s.id}`,name:s.user_name,source:'Twitch',title:s.title,viewers:s.viewer_count,language:s.language,startedAt:s.started_at,url:`https://www.twitch.tv/${encodeURIComponent(s.user_login)}`,color:'violet',demo:false})));
+ streams.push(...data.data.map(s=>({id:`twitch:${s.id}`,channelId:s.user_id,name:s.user_name,source:'Twitch',title:s.title,viewers:s.viewer_count,language:s.language,startedAt:s.started_at,url:`https://www.twitch.tv/${encodeURIComponent(s.user_login)}`,color:'violet',demo:false})));
  cursor=data.pagination?.cursor;
  }while(cursor&&pages<3);
+ const users=[...new Set(streams.map(s=>s.channelId).filter(Boolean))];
+ const profiles=new Map();
+ for(let i=0;i<users.length;i+=100){try{const query=new URLSearchParams();users.slice(i,i+100).forEach(id=>query.append('id',id));const result=await request('https://api.twitch.tv/helix/users?'+query,{headers});for(const p of result.data||[])profiles.set(p.id,p.description);}catch{/* Missing profile evidence fails closed. */}}
+ streams=streams.map(s=>({...s,countryEvidence:profileBrazilDeclaration(profiles.get(s.channelId),s.url)}));
  return {status:'ok',streams:[...new Map(streams.map(s=>[s.id,s])).values()],detail:`${pages} página(s), categoria GTA VI. ${cursor?'Limite de 300 resultados atingido; cobertura parcial.':'Resultados retornados pela API; cobertura não garantida.'}`};
 }
 export async function youtube(env,request=jsonFetch){
  if(!env.YOUTUBE_API_KEY)return {status:'missing',streams:[],detail:'Configure YOUTUBE_API_KEY no .env do servidor.'};
- const query=new URLSearchParams({part:'snippet',type:'video',eventType:'live',q:'"GTA 6"|"GTA VI"|"Grand Theft Auto VI"',order:'viewCount',maxResults:'50',key:env.YOUTUBE_API_KEY});
+ const query=new URLSearchParams({part:'snippet',type:'video',eventType:'live',q:'"GTA 6"|"GTA VI"|"Grand Theft Auto VI"',regionCode:'BR',relevanceLanguage:'pt',order:'viewCount',maxResults:'50',key:env.YOUTUBE_API_KEY});
  const search=await request(`https://www.googleapis.com/youtube/v3/search?${query}`);
  const ids=search.items?.map(x=>x.id.videoId).filter(Boolean)||[];
  if(!ids.length)return {status:'empty',streams:[],detail:'Nenhum resultado ao vivo para as buscas GTA 6 / GTA VI.'};
  const videos=await request(`https://www.googleapis.com/youtube/v3/videos?${new URLSearchParams({part:'snippet,liveStreamingDetails',id:ids.join(','),key:env.YOUTUBE_API_KEY})}`);
- return {status:'ok',streams:videos.items.filter(v=>v.snippet.liveBroadcastContent==='live').map(v=>({id:`youtube:${v.id}`,name:v.snippet.channelTitle,title:v.snippet.title,source:'YouTube',language:v.snippet.defaultAudioLanguage?.split('-')[0]||'unknown',viewers:v.liveStreamingDetails?.concurrentViewers===undefined?null:Number(v.liveStreamingDetails.concurrentViewers),startedAt:v.liveStreamingDetails?.actualStartTime,url:`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`,color:'orange',demo:false})),detail:`Uma página de até 50 resultados por palavras-chave, sem garantia de categoria ou cobertura integral. ${search.nextPageToken?'Há mais resultados não coletados.':''} Busca manual com cache de 60 s para preservar cota.`};
+ const channelIds=[...new Set(videos.items.map(v=>v.snippet.channelId).filter(Boolean))];
+ let countries=new Map(),countryLookup='ok';
+ if(channelIds.length){try{const channels=await request('https://www.googleapis.com/youtube/v3/channels?'+new URLSearchParams({part:'snippet',id:channelIds.join(','),key:env.YOUTUBE_API_KEY}));if(!Array.isArray(channels.items))throw Error('Schema');countries=new Map(channels.items.map(c=>[c.id,declaredCountry(c.snippet?.country,`https://www.youtube.com/channel/${encodeURIComponent(c.id)}`)]));}catch{countryLookup='error';}}
+ const streams=videos.items.filter(v=>v.snippet.liveBroadcastContent==='live'&&!/\b(?:gta\s*(?:5|v|4|iv)|grand theft auto\s+(?:v|iv))\b/i.test(v.snippet.title)).map(v=>({id:`youtube:${v.id}`,name:v.snippet.channelTitle,title:v.snippet.title,source:'YouTube',language:v.snippet.defaultAudioLanguage?.split('-')[0]||'unknown',viewers:v.liveStreamingDetails?.concurrentViewers===undefined?null:Number(v.liveStreamingDetails.concurrentViewers),startedAt:v.liveStreamingDetails?.actualStartTime,url:`https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`,countryEvidence:countries.get(v.snippet.channelId)||null,color:'orange',demo:false}));
+ return {status:streams.length?'ok':'empty',streams,countryLookup,detail:`Até 50 resultados por palavras-chave, com região de disponibilidade BR e relevância em português; isso não comprova país. Títulos que indicam GTA V/IV são excluídos. ${countryLookup==='error'?'A consulta de país falhou; nenhum canal sem país será classificado como Brasil.':''} ${search.nextPageToken?'Há mais resultados não coletados.':''} Busca manual com cache de 60 s para preservar cota.`};
 }
 export async function kick(env={},request=jsonFetch){
  if(!env.KICK_CLIENT_ID||!env.KICK_CLIENT_SECRET)return {status:'missing',streams:[],detail:'Configure KICK_CLIENT_ID e KICK_CLIENT_SECRET no .env do servidor.'};

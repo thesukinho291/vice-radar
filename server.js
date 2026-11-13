@@ -6,6 +6,7 @@ import {demoStreams,demoClips} from './lib/demo.js';
 import {twitch,youtube,kick} from './lib/adapters.js';
 import {readConfig} from './lib/config.js';
 import {createConnectionTester} from './lib/connections.js';
+import {scopeBrazil} from './lib/region.js';
 const testConnection=createConnectionTester();
 const root=path.dirname(fileURLToPath(import.meta.url));
 const dataFile=path.join(root,'data','observations.json');
@@ -38,7 +39,7 @@ const server=http.createServer(async(req,res)=>{try{
  if(req.method!=='GET')return send(res,405,{error:'Método não permitido'});
  if(url.pathname==='/api/radar'){
  if(url.searchParams.get('mode')!=='live')return send(res,200,{demo:true,streams:demoStreams,clips:demoClips,collectedAt:'2026-11-12T15:00:00Z',sources:['Twitch','YouTube','Kick'].map(name=>({name,status:'demo',detail:'Cenário fictício. Nenhuma chamada à fonte.'}))});
- return send(res,200,await collect());}
+ return send(res,200,scopeBrazil(await collect()));}
  if(url.pathname==='/api/config')return send(res,200,(await readConfig(path.join(root,'.env'))).publicConfig);
  const relative=url.pathname==='/'?'index.html':decodeURIComponent(url.pathname).replace(/^\//,'');
  const file=path.resolve(root,'public',relative);if(!file.startsWith(path.join(root,'public')+path.sep))return send(res,403,{error:'Acesso negado'});
